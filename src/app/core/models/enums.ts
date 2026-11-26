@@ -1,11 +1,5 @@
-export interface Status {
-  Status: 'ACTIVE' | 'INACTIVE';
-}
+export type Status = 'ACTIVE' | 'INACTIVE';
 
-export interface AppointmentStatus {
-  AppointmentStatus: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
-}
+export type AppointmentStatus = 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
 
-export interface AppointmentSource {
-  AppointmentSource: 'ONLINE' | 'ADMIN' | 'TELEGRAM';
-}
+export type AppointmentSource = 'ONLINE' | 'ADMIN' | 'TELEGRAM';
