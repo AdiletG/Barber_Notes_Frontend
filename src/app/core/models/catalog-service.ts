@@ -1,4 +1,4 @@
-import {Enums} from './enums';
+import { Status } from './enums';
 
 export interface CatalogService {
   id: string;
@@ -7,5 +7,5 @@ export interface CatalogService {
   description: string | null;
   price: number;
   durationMinutes: number;
-  status: Enums['Status'];
+  status: Status;
 }

@@ -1,4 +1,4 @@
-import {Enums} from './enums';
+import { Status } from './enums';
 
 export interface Branch {
   id: string;
@@ -7,5 +7,5 @@ export interface Branch {
   openTime: string;
   closeTime: string;
   workplaceCount: number;
-  status: Enums['Status'];
+  status: Status;
 }

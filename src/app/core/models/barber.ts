@@ -1,4 +1,4 @@
-import {Enums} from './enums';
+import { Status } from './enums';
 
 export interface Barber {
   id: string;
@@ -6,5 +6,5 @@ export interface Barber {
   firstName: string;
   lastName: string;
   experienceYears: number;
-  status: Enums['Status'];
+  status: Status;
 }

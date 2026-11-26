@@ -1,4 +1,5 @@
-import {Enums} from './enums';
+import { AppointmentStatus } from './enums';
+import { AppointmentSource } from './enums';
 
 export interface Appointment {
   id: string;
@@ -10,13 +11,13 @@ export interface Appointment {
   startTime: string;
   totalDurationMinutes: number;
   totalPrice: number;
-  status: Enums['AppointmentStatus'];
-  source: Enums['AppointmentSource'];
+  status: AppointmentStatus;
+  source: AppointmentSource;
 }
 
 export interface CreateAppointmentRequest {
   customerPhoneNumber: string;
-  customerName: number;
+  customerName: string;
   barberId: string;
   branchId: string;
   appointmentDate: string;
