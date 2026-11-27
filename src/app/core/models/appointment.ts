@@ -1,5 +1,4 @@
-import { AppointmentStatus } from './enums';
-import { AppointmentSource } from './enums';
+import { AppointmentStatus, AppointmentSource } from './enums';
 
 export interface Appointment {
   id: string;
