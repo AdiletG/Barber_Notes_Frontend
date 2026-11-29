@@ -7,17 +7,19 @@ export interface JwtClaims {
   barberId?: string;
 }
 
+const KNOWN_ROLES: readonly string[] = ['CUSTOMER', 'BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN'];
+
 export function readJwtClaims(token: string | null): JwtClaims | null {
   if (!token?.trim()) {
     return null;
   }
 
-  const tokens: string[] = token.split('.');
-  if (tokens.length !== 3) {
+  const parts: string[] = token.split('.');
+  if (parts.length !== 3) {
     return null;
   }
 
-  let payload = tokens[1];
+  let payload = parts[1];
   payload = payload.replace(/-/g, '+').replace(/_/g, '/');
   payload = payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '=');
 
@@ -37,7 +39,6 @@ export function readJwtClaims(token: string | null): JwtClaims | null {
   if (typeof result !== 'object' || result === null) {
     return null;
   }
-  const KNOWN_ROLES: readonly string[] = ['CUSTOMER', 'BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN'];
 
   if (
     !('role' in result) ||
@@ -60,7 +61,7 @@ export function readJwtClaims(token: string | null): JwtClaims | null {
   return {
     role: result.role as JwtClaims['role'],
     mustChangePassword: result.mustChangePassword,
-    branchId: branchId,
-    barberId: barberId,
+    branchId,
+    barberId,
   };
 }
