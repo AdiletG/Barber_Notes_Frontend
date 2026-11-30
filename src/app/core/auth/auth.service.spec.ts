@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { authInterceptor } from '../interceptors/auth.interceptor';
@@ -10,6 +10,7 @@ import { TokenStoreService } from './token-store.service';
 
 const LOGIN_URL = `${environment.apiUrl}/api/v1/auth/staff-login`;
 const LOGOUT_URL = `${environment.apiUrl}/api/v1/auth/logout`;
+const REFRESH_URL = `${environment.apiUrl}/api/v1/auth/refresh`;
 
 function encode(value: object): string {
   return btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -102,6 +103,82 @@ describe('AuthService', () => {
       .expectOne(LOGOUT_URL)
       .flush({}, { status: 500, statusText: 'Server Error' });
 
+    expect(tokenStore.hasToken()).toBe(false);
+  });
+
+  it('refresh должен отправлять запрос с withCredentials и класть токен в хранилище', () => {
+    const accessToken = makeToken({ role: 'BARBER', mustChangePassword: false });
+    let result: unknown;
+
+    service.refresh().subscribe((response) => (result = response));
+    const request = httpTestingController.expectOne(REFRESH_URL);
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+
+    request.flush({ accessToken, mustChangePassword: false });
+
+    expect(result).toEqual({ accessToken, mustChangePassword: false });
+    expect(tokenStore.token()).toBe(accessToken);
+  });
+
+  it('refresh при двух одновременных вызовах должен отправлять один запрос', () => {
+    const setTokenSpy = vi.spyOn(tokenStore, 'setToken');
+    const results: unknown[] = [];
+
+    service.refresh().subscribe((response) => results.push(response));
+    service.refresh().subscribe((response) => results.push(response));
+
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({ accessToken: 'token', mustChangePassword: false });
+
+    expect(results).toHaveLength(2);
+    expect(results[0]).toEqual(results[1]);
+    expect(setTokenSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('refresh после успеха должен отправлять новый запрос', () => {
+    service.refresh().subscribe();
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({ accessToken: 'first', mustChangePassword: false });
+
+    service.refresh().subscribe();
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({ accessToken: 'second', mustChangePassword: false });
+
+    expect(tokenStore.token()).toBe('second');
+  });
+
+  it('refresh после ошибки должен отправлять новый запрос', () => {
+    service.refresh().subscribe({ error: () => undefined });
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    service.refresh().subscribe();
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({ accessToken: 'second', mustChangePassword: false });
+
+    expect(tokenStore.token()).toBe('second');
+  });
+
+  it('refresh при ошибке должен отдавать её обоим подписчикам и не класть токен', () => {
+    const statuses: number[] = [];
+    const onError = (error: HttpErrorResponse): void => {
+      statuses.push(error.status);
+    };
+
+    service.refresh().subscribe({ error: onError });
+    service.refresh().subscribe({ error: onError });
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(statuses).toEqual([401, 401]);
     expect(tokenStore.hasToken()).toBe(false);
   });
 });
