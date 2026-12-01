@@ -181,4 +181,51 @@ describe('AuthService', () => {
     expect(statuses).toEqual([401, 401]);
     expect(tokenStore.hasToken()).toBe(false);
   });
+
+  it('restoreSession при успешном refresh должен отдавать true и класть токен', () => {
+    const accessToken = makeToken({ role: 'BARBER', mustChangePassword: false });
+    let result: boolean | undefined;
+
+    service.restoreSession().subscribe((value) => (result = value));
+    httpTestingController.expectOne(REFRESH_URL).flush({ accessToken, mustChangePassword: false });
+
+    expect(result).toBe(true);
+    expect(tokenStore.token()).toBe(accessToken);
+  });
+
+  it('restoreSession при 401 должен завершаться без ошибки и отдавать false', () => {
+    let result: boolean | undefined;
+    let completed = false;
+    let failed = false;
+
+    service.restoreSession().subscribe({
+      next: (value) => (result = value),
+      error: () => (failed = true),
+      complete: () => (completed = true),
+    });
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(result).toBe(false);
+    expect(completed).toBe(true);
+    expect(failed).toBe(false);
+    expect(tokenStore.hasToken()).toBe(false);
+  });
+
+  it('restoreSession при ошибке сервера тоже должен завершаться без ошибки', () => {
+    let result: boolean | undefined;
+    let completed = false;
+
+    service.restoreSession().subscribe({
+      next: (value) => (result = value),
+      complete: () => (completed = true),
+    });
+    httpTestingController
+      .expectOne(REFRESH_URL)
+      .flush({}, { status: 500, statusText: 'Server Error' });
+
+    expect(result).toBe(false);
+    expect(completed).toBe(true);
+  });
 });

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TokenStoreService } from './token-store.service';
 import { AuthTokenResponse } from '../models/auth-token-response';
-import { finalize, Observable, shareReplay, tap } from 'rxjs';
+import { catchError, finalize, map, Observable, of, shareReplay, tap } from 'rxjs';
 import { StaffLoginRequest } from '../models/staff-login-request';
 import { environment } from '../../../environments/environment';
 import { AUTH_PATHS } from '../api/auth-paths';
@@ -50,5 +50,12 @@ export class AuthService {
       );
 
     return this.refreshInFlight;
+  }
+
+  restoreSession(): Observable<boolean> {
+    return this.refresh().pipe(
+      map(() => true),
+      catchError(() => of(false))
+    );
   }
 }
