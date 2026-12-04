@@ -5,7 +5,7 @@ import { PageResponse } from '../models/page-response';
 import { Branch } from '../models/branch';
 import { CATALOG_PAGE_SIZE, QUERY_PARAMS } from './query-params';
 import { environment } from '../../../environments/environment';
-import { API_PATHS } from './api-path';
+import { API_PATHS } from './api-paths';
 
 @Injectable({
   providedIn: 'root',

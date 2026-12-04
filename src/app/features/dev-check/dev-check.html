@@ -1,2 +1,75 @@
 <h1>Проверка связи</h1>
 <p>Страница проверки подключения к backend.</p>
+
+<div>
+  <h2>Филиалы</h2>
+
+  <button type="button" (click)="loadBranches()">
+    Загрузить филиалы
+  </button>
+
+  <ul>
+    @for (branch of branches(); track branch.id){
+      <li>
+        <strong>{{branch.name}}</strong>
+        <span> - {{branch.address}}</span>
+      </li>
+    } @empty {
+      <li>Филиалы не загружены</li>
+    }
+  </ul>
+</div>
+
+<div>
+  <h2>Вход</h2>
+
+  <div>
+    <label for="phone">Телефон:</label>
+    <input
+      #phone
+      id="phone"
+      type="tel"
+      placeholder="Введите телефон"
+    >
+  </div>
+
+  <div>
+    <label for="password">Пароль:</label>
+    <input
+      #password
+      id="password"
+      type="password"
+      placeholder="Введите пароль"
+    >
+  </div>
+
+  <button type="button" (click)="login(phone.value, password.value)">Войти</button>
+
+  <button type="button" (click)="refresh()">Refresh</button>
+
+  <button type="button" (click)="refreshTwice()">Refresh Twice</button>
+
+  <button type="button" (click)="logout()">Logout</button>
+
+  <p>
+    Токен есть: {{hasToken() ? 'да' : 'нет'}}
+  </p>
+
+  @if (claims(); as userClaims) {
+    <p>Роль: {{userClaims.role}}</p>
+    <p>
+      Необходимо сменить пароль:
+      {{ userClaims.mustChangePassword ? 'да' : 'нет' }}
+    </p>
+  }
+
+</div>
+
+<div>
+  @for (entry of log(); track $index){
+    <li>{{entry}}</li>
+  } @empty {
+    <li>Журнал пуст</li>
+  }
+</div>
+
