@@ -4,15 +4,13 @@
 <div>
   <h2>Филиалы</h2>
 
-  <button type="button" (click)="loadBranches()">
-    Загрузить филиалы
-  </button>
+  <button type="button" (click)="loadBranches()">Загрузить филиалы</button>
 
   <ul>
-    @for (branch of branches(); track branch.id){
+    @for (branch of branches(); track branch.id) {
       <li>
-        <strong>{{branch.name}}</strong>
-        <span> - {{branch.address}}</span>
+        <strong>{{ branch.name }}</strong>
+        <span> - {{ branch.address }}</span>
       </li>
     } @empty {
       <li>Филиалы не загружены</li>
@@ -25,22 +23,12 @@
 
   <div>
     <label for="phone">Телефон:</label>
-    <input
-      #phone
-      id="phone"
-      type="tel"
-      placeholder="Введите телефон"
-    >
+    <input #phone id="phone" type="tel" placeholder="Введите телефон" />
   </div>
 
   <div>
     <label for="password">Пароль:</label>
-    <input
-      #password
-      id="password"
-      type="password"
-      placeholder="Введите пароль"
-    >
+    <input #password id="password" type="password" placeholder="Введите пароль" />
   </div>
 
   <button type="button" (click)="login(phone.value, password.value)">Войти</button>
@@ -51,25 +39,23 @@
 
   <button type="button" (click)="logout()">Logout</button>
 
-  <p>
-    Токен есть: {{hasToken() ? 'да' : 'нет'}}
-  </p>
+  <p>Токен есть: {{ hasToken() ? 'да' : 'нет' }}</p>
 
   @if (claims(); as userClaims) {
-    <p>Роль: {{userClaims.role}}</p>
+    <p>Роль: {{ userClaims.role }}</p>
     <p>
       Необходимо сменить пароль:
       {{ userClaims.mustChangePassword ? 'да' : 'нет' }}
     </p>
   }
-
 </div>
 
 <div>
-  @for (entry of log(); track $index){
-    <li>{{entry}}</li>
-  } @empty {
-    <li>Журнал пуст</li>
-  }
+  <ul>
+    @for (entry of log(); track $index) {
+      <li>{{ entry }}</li>
+    } @empty {
+      <li>Журнал пуст</li>
+    }
+  </ul>
 </div>
-
