@@ -24,8 +24,8 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
       const appError = errorMapper.map(error);
 
-      if (tokenStoreService.hasToken()) {
-        if (!isAuthRequest(request.url)) {
+      if (error.status === 401) {
+        if (!isAuthRequest(request.url) && tokenStoreService.hasToken()) {
           tokenStoreService.clearToken();
           notificationService.error('Сессия истекла, войдите снова');
         }

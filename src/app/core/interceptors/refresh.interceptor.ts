@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { isApiRequest } from '../api/is-api-request';
+import { isApiRequest, isAuthRequest } from '../api/is-api-request';
 import { AuthService } from '../auth/auth.service';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
@@ -9,7 +9,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  if (req.url.includes('/api/')) {
+  if (isAuthRequest(req.url)) {
     return next(req);
   }
 
