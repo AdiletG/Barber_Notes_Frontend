@@ -19,7 +19,7 @@ describe('ErrorInterceptor', () => {
   let httpTestingController: HttpTestingController;
 
   let notificationService: { error: ReturnType<typeof vi.fn> };
-  let tokenStore: { clearToken: ReturnType<typeof vi.fn> };
+  let tokenStore: { clearToken: ReturnType<typeof vi.fn>; hasToken: ReturnType<typeof vi.fn> };
 
   const API_URL = 'http://localhost:8101';
 
@@ -30,6 +30,7 @@ describe('ErrorInterceptor', () => {
 
     tokenStore = {
       clearToken: vi.fn(),
+      hasToken: vi.fn().mockReturnValue(true),
     };
 
     TestBed.configureTestingModule({
@@ -306,5 +307,21 @@ describe('ErrorInterceptor', () => {
     expect(mapperSpy).not.toHaveBeenCalled();
     expect(notificationService.error).not.toHaveBeenCalled();
     expect(tokenStore.clearToken).not.toHaveBeenCalled();
+  });
+
+  it('не должен очищать токен и показывать уведомление при 401, если токена уже нет', () => {
+    tokenStore.hasToken.mockReturnValue(false);
+
+    http.get(`${API_URL}/api/v1/users/me`).subscribe({ error: () => undefined });
+
+    httpTestingController
+      .expectOne(`${API_URL}/api/v1/users/me`)
+      .flush(
+        { status: 401, error: 'UNAUTHORIZED', message: 'Требуется авторизация' },
+        { status: 401, statusText: 'Unauthorized' }
+      );
+
+    expect(tokenStore.clearToken).not.toHaveBeenCalled();
+    expect(notificationService.error).not.toHaveBeenCalled();
   });
 });
