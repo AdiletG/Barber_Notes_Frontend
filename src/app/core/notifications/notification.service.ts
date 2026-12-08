@@ -1,45 +1,39 @@
 import { Injectable, inject } from '@angular/core';
-import { MessageService } from 'primeng/api';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+type NotificationKind = 'success' | 'error' | 'info' | 'warning';
+
+const NOTIFICATION_DURATION = 5000;
+const NOTIFICATION_ACTION = 'Закрыть';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NotificationService {
-  private readonly messageService = inject(MessageService);
+  private readonly snackBar = inject(MatSnackBar);
 
   success(message: string): void {
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Успешно',
-      detail: message,
-      life: 5000,
-    });
+    this.show('success', message);
   }
 
   error(message: string): void {
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Ошибка',
-      detail: message,
-      life: 5000,
-    });
+    this.show('error', message);
   }
 
   info(message: string): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Информация',
-      detail: message,
-      life: 5000,
-    });
+    this.show('info', message);
   }
 
   warning(message: string): void {
-    this.messageService.add({
-      severity: 'warning',
-      summary: 'Внимание',
-      detail: message,
-      life: 5000,
+    this.show('warning', message);
+  }
+
+  private show(kind: NotificationKind, message: string): void {
+    this.snackBar.open(message, NOTIFICATION_ACTION, {
+      duration: NOTIFICATION_DURATION,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: `snackbar-${kind}`,
     });
   }
 }

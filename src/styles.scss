@@ -1,8 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
-:root {
-  /* Colors */
-  --primary-color: #2c3e50;
+@use '@angular/material' as mat;
 
+/* Angular Material theme */
+html {
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+/* Global styles */
+:root {
   /* Spacing */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -15,4 +25,29 @@
   --font-size-md: 16px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
+}
+
+/* Snackbar notification colors */
+.snackbar-success {
+  --mat-snack-bar-container-color: #2e7d32;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snackbar-error {
+  --mat-snack-bar-container-color: #c62828;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snackbar-info {
+  --mat-snack-bar-container-color: #1565c0;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snackbar-warning {
+  --mat-snack-bar-container-color: #ef6c00;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
 }
