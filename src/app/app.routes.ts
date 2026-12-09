@@ -8,6 +8,6 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () => import('./core/auth/login/login').then((login) => login.Login),
+    loadComponent: () => import('./features/login/login').then((login) => login.Login),
   },
 ];

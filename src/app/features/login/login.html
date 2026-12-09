@@ -1,7 +1,10 @@
+
+<div class="container">
+
 <h2>Вход для сотрудников</h2>
 
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
     <mat-label>Телефон</mat-label>
     <input
       matInput
@@ -12,7 +15,7 @@
     />
 
     @if (form.controls.phoneNumber.hasError('required')) {
-      <mat-error> Введите телефон </mat-error>
+      <mat-error > Введите телефон </mat-error>
     } @else if (form.controls.phoneNumber.hasError('pattern')) {
       <mat-error>
         {{ errorText }}
@@ -37,3 +40,5 @@
 
   <button mat-flat-button type="submit" [disabled]="isSubmitting()">Войти</button>
 </form>
+
+</div>

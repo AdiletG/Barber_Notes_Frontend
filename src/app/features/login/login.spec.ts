@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthService } from '../auth.service';
-import { AppError } from '../../models/app-error';
+import { AuthService } from '../../core/auth/auth.service';
+import { AppError } from '../../core/models/app-error';
 import { Login } from './login';
 
 describe('Login', () => {

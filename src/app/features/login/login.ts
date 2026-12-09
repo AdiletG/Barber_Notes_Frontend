@@ -3,11 +3,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { AuthService } from '../auth.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { PHONE_ERROR_TEXT, PHONE_PATTERN } from '../../validation/phone-rules';
-import { AppError } from '../../models/app-error';
+import { PHONE_ERROR_TEXT, PHONE_PATTERN } from '../../core/validation/phone-rules';
+import { AppError } from '../../core/models/app-error';
 
 @Component({
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
