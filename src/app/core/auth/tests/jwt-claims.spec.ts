@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readJwtClaims } from './jwt-claims';
+import { readJwtClaims } from '../jwt-claims';
 
 function encode(value: object): string {
   return btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

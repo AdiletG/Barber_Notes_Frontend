@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { environment } from '../../../environments/environment';
-import { isApiRequest, isAuthRequest } from './is-api-request';
+import { environment } from '../../../../environments/environment';
+import { isApiRequest, isAuthRequest } from '../is-api-request';
 
 describe('isApiRequest', () => {
   it('true для адреса нашего API', () => {

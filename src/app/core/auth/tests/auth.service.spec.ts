@@ -3,10 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { environment } from '../../../environments/environment';
-import { authInterceptor } from '../interceptors/auth.interceptor';
-import { AuthService } from './auth.service';
-import { TokenStoreService } from './token-store.service';
+import { environment } from '../../../../environments/environment';
+import { authInterceptor } from '../../interceptors/auth.interceptor';
+import { AuthService } from '../auth.service';
+import { TokenStoreService } from '../token-store.service';
 
 const LOGIN_URL = `${environment.apiUrl}/api/v1/auth/staff-login`;
 const LOGOUT_URL = `${environment.apiUrl}/api/v1/auth/logout`;

@@ -3,11 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { environment } from '../../../environments/environment';
-import { Branch } from '../models/branch';
-import { PageResponse } from '../models/page-response';
-import { authInterceptor } from '../interceptors/auth.interceptor';
-import { BranchService } from './branch.service';
+import { environment } from '../../../../environments/environment';
+import { Branch } from '../../models/branch';
+import { PageResponse } from '../../models/page-response';
+import { authInterceptor } from '../../interceptors/auth.interceptor';
+import { BranchService } from '../branch.service';
 
 const BRANCHES_URL = `${environment.apiUrl}/api/v1/branches`;
 
