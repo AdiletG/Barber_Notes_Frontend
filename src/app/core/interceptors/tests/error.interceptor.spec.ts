@@ -7,6 +7,7 @@ import {
 } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificationService } from '../../notifications/notification.service';
@@ -19,7 +20,12 @@ describe('ErrorInterceptor', () => {
   let httpTestingController: HttpTestingController;
 
   let notificationService: { error: ReturnType<typeof vi.fn> };
-  let tokenStore: { clearToken: ReturnType<typeof vi.fn>; hasToken: ReturnType<typeof vi.fn> };
+  let tokenStore: {
+    clearToken: ReturnType<typeof vi.fn>;
+    hasToken: ReturnType<typeof vi.fn>;
+    claims: ReturnType<typeof vi.fn>;
+  };
+  let router: { navigateByUrl: ReturnType<typeof vi.fn> };
 
   const API_URL = 'http://localhost:8101';
 
@@ -31,6 +37,11 @@ describe('ErrorInterceptor', () => {
     tokenStore = {
       clearToken: vi.fn(),
       hasToken: vi.fn().mockReturnValue(true),
+      claims: vi.fn().mockReturnValue({ role: 'BARBER', mustChangePassword: false }),
+    };
+
+    router = {
+      navigateByUrl: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -45,6 +56,10 @@ describe('ErrorInterceptor', () => {
         {
           provide: TokenStoreService,
           useValue: tokenStore,
+        },
+        {
+          provide: Router,
+          useValue: router,
         },
       ],
     });
@@ -323,5 +338,108 @@ describe('ErrorInterceptor', () => {
 
     expect(tokenStore.clearToken).not.toHaveBeenCalled();
     expect(notificationService.error).not.toHaveBeenCalled();
+  });
+
+  describe('переход на вход при потере сессии', () => {
+    const URL = `${API_URL}/api/v1/appointments`;
+
+    function flush401(): void {
+      httpTestingController
+        .expectOne(URL)
+        .flush(
+          { status: 401, error: 'UNAUTHORIZED', message: 'Требуется авторизация' },
+          { status: 401, statusText: 'Unauthorized' }
+        );
+    }
+
+    it.each(['BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN'])(
+      'должен переводить на /login сотрудника с ролью %s',
+      (role) => {
+        tokenStore.claims.mockReturnValue({ role, mustChangePassword: false });
+
+        http.get(URL).subscribe({ error: () => undefined });
+        flush401();
+
+        expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+        expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+      }
+    );
+
+    it('должен читать роль до очистки токена', () => {
+      tokenStore.clearToken.mockImplementation(() => {
+        tokenStore.claims.mockReturnValue(null);
+      });
+
+      http.get(URL).subscribe({ error: () => undefined });
+      flush401();
+
+      expect(tokenStore.clearToken).toHaveBeenCalledTimes(1);
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+    });
+
+    it('не должен переводить на /login клиента, но очищает токен и показывает плашку', () => {
+      tokenStore.claims.mockReturnValue({ role: 'CUSTOMER', mustChangePassword: false });
+
+      http.get(URL).subscribe({ error: () => undefined });
+      flush401();
+
+      expect(tokenStore.clearToken).toHaveBeenCalledTimes(1);
+      expect(notificationService.error).toHaveBeenCalledTimes(1);
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('не должен переводить на /login, если данные токена не прочитались', () => {
+      tokenStore.claims.mockReturnValue(null);
+
+      http.get(URL).subscribe({ error: () => undefined });
+      flush401();
+
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('не должен переводить на /login, если токена нет', () => {
+      tokenStore.hasToken.mockReturnValue(false);
+
+      http.get(URL).subscribe({ error: () => undefined });
+      flush401();
+
+      expect(tokenStore.clearToken).not.toHaveBeenCalled();
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('не должен переводить на /login при 401 на запросе входа', () => {
+      http.post(`${API_URL}/api/v1/auth/staff-login`, {}).subscribe({ error: () => undefined });
+
+      httpTestingController
+        .expectOne(`${API_URL}/api/v1/auth/staff-login`)
+        .flush(
+          { status: 401, error: 'INVALID_CREDENTIALS', message: 'Неверные учётные данные' },
+          { status: 401, statusText: 'Unauthorized' }
+        );
+
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('должен переводить на /login один раз при пяти параллельных 401', () => {
+      let hasToken = true;
+      tokenStore.hasToken.mockImplementation(() => hasToken);
+      tokenStore.clearToken.mockImplementation(() => {
+        hasToken = false;
+      });
+
+      for (let i = 0; i < 5; i++) {
+        http.get(URL).subscribe({ error: () => undefined });
+      }
+
+      for (const request of httpTestingController.match(URL)) {
+        request.flush(
+          { status: 401, error: 'UNAUTHORIZED', message: 'Требуется авторизация' },
+          { status: 401, statusText: 'Unauthorized' }
+        );
+      }
+
+      expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+      expect(notificationService.error).toHaveBeenCalledTimes(1);
+    });
   });
 });
