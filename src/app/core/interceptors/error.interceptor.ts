@@ -8,6 +8,9 @@ import { NotificationService } from '../notifications/notification.service';
 import { isApiRequest, isAuthRequest } from '../api/is-api-request';
 import { Router } from '@angular/router';
 import { UserRole } from '../models/enums';
+
+const EMPLOYEE_ROLES: ReadonlySet<UserRole> = new Set(['BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN']);
+
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   if (!isApiRequest(request.url)) {
     return next(request);
@@ -17,10 +20,6 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const tokenStoreService = inject(TokenStoreService);
   const notificationService = inject(NotificationService);
   const router = inject(Router);
-
-  const EMPLOYEE_ROLES: ReadonlySet<UserRole> = new Set(['BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN']);
-
-  let role: UserRole | undefined;
 
   return next(request).pipe(
     catchError((error: unknown) => {
@@ -32,7 +31,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
       if (error.status === 401) {
         if (!isAuthRequest(request.url) && tokenStoreService.hasToken()) {
-          role = tokenStoreService.claims()?.role;
+           const role = tokenStoreService.claims()?.role;
           tokenStoreService.clearToken();
           notificationService.error('Сессия истекла, войдите снова');
 
