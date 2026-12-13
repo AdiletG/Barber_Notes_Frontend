@@ -4,6 +4,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { TokenStoreService } from '../../core/auth/token-store.service';
 import { Branch } from '../../core/models/branch';
 import { AppError } from '../../core/models/app-error';
+import { AppointmentService } from '../../core/api/appointment.service';
+import { Appointment } from '../../core/models/appointment';
 
 @Component({
   imports: [],
@@ -13,14 +15,30 @@ import { AppError } from '../../core/models/app-error';
 })
 export class DevCheck {
   private readonly branchService = inject(BranchService);
+  private readonly appointmentService = inject(AppointmentService);
   private readonly authService = inject(AuthService);
   private readonly tokenStoreService = inject(TokenStoreService);
 
   protected readonly claims = this.authService.claims;
   protected readonly hasToken = this.tokenStoreService.hasToken;
 
+  protected readonly appointments = signal<Appointment[]>([]);
   protected readonly branches = signal<Branch[]>([]);
   protected readonly log = signal<string[]>([]);
+
+  loadAppointments() {
+    this.appointmentService.getAppointments().subscribe({
+      next: (page) => {
+        this.appointments.set(page.content);
+
+        this.addLog(`Загружено ${page.content.length} из ${page.totalElements}`);
+      },
+
+      error: (error: unknown) => {
+        this.addLog(`Ошибка загрузки филиалов: ${this.describeError(error)}`);
+      },
+    });
+  }
 
   loadBranches() {
     this.branchService.getActiveBranches().subscribe({

@@ -31,7 +31,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
       if (error.status === 401) {
         if (!isAuthRequest(request.url) && tokenStoreService.hasToken()) {
-           const role = tokenStoreService.claims()?.role;
+          const role = tokenStoreService.claims()?.role;
           tokenStoreService.clearToken();
           notificationService.error('Сессия истекла, войдите снова');
 
