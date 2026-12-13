@@ -19,6 +19,20 @@
 </div>
 
 <div>
+  <h2>Записи</h2>
+
+  <button type="button" (click)="loadAppointments()">Загрузить записи</button>
+
+  <ul>
+    @for (appointment of appointments(); track appointment.id) {
+      <li>
+        <strong>{{ appointment.appointmentNumber }}</strong>
+      </li>
+    }
+  </ul>
+</div>
+
+<div>
   <h2>Вход</h2>
 
   <div>
