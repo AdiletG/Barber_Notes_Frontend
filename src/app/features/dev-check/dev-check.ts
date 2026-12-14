@@ -35,7 +35,7 @@ export class DevCheck {
       },
 
       error: (error: unknown) => {
-        this.addLog(`Ошибка загрузки филиалов: ${this.describeError(error)}`);
+        this.addLog(`Ошибка загрузки записей: ${this.describeError(error)}`);
       },
     });
   }
