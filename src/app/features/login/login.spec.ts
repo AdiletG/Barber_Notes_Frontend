@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,16 +10,28 @@ import { Login } from './login';
 describe('Login', () => {
   let authService: { login: ReturnType<typeof vi.fn> };
   let router: { navigateByUrl: ReturnType<typeof vi.fn> };
+  let queryParams: Record<string, string>;
 
   beforeEach(() => {
     authService = { login: vi.fn() };
     router = { navigateByUrl: vi.fn().mockResolvedValue(true) };
+    queryParams = {};
 
     TestBed.configureTestingModule({
       imports: [Login],
       providers: [
         { provide: AuthService, useValue: authService },
         { provide: Router, useValue: router },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              get queryParamMap() {
+                return convertToParamMap(queryParams);
+              },
+            },
+          },
+        },
       ],
     });
   });
@@ -94,6 +106,33 @@ describe('Login', () => {
     expect(authService.login).toHaveBeenCalledWith('0500500500', 'secret');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
   });
+
+  it('должен вернуть на адрес из returnUrl после входа', async () => {
+    queryParams = { returnUrl: '/dev-check' };
+    authService.login.mockReturnValue(of({ accessToken: 'token', mustChangePassword: false }));
+    const page = createPage();
+    fill(page.phoneInput, '0500500500');
+    fill(page.passwordInput, 'secret');
+
+    await submit(page);
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/dev-check');
+  });
+
+  it.each(['//evil.com', 'https://evil.com', '/\\evil.com'])(
+    'должен идти на / при опасном returnUrl %s',
+    async (returnUrl) => {
+      queryParams = { returnUrl };
+      authService.login.mockReturnValue(of({ accessToken: 'token', mustChangePassword: false }));
+      const page = createPage();
+      fill(page.phoneInput, '0500500500');
+      fill(page.passwordInput, 'secret');
+
+      await submit(page);
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    }
+  );
 
   it('должен показать сообщение сервера при неверных данных (401)', async () => {
     authService.login.mockReturnValue(

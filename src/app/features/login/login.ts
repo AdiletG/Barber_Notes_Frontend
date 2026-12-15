@@ -4,10 +4,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../../core/auth/auth.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PHONE_ERROR_TEXT, PHONE_PATTERN } from '../../core/validation/phone-rules';
 import { AppError } from '../../core/models/app-error';
+import { safeReturnUrl } from '../../core/auth/safe-return-url';
 
 @Component({
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
@@ -17,6 +18,7 @@ import { AppError } from '../../core/models/app-error';
 })
 export class Login {
   private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   protected form = new FormGroup({
@@ -59,7 +61,10 @@ export class Login {
       )
       .subscribe({
         next: () => {
-          void this.router.navigateByUrl('/');
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          const safeUrl = safeReturnUrl(returnUrl);
+
+          void this.router.navigateByUrl(safeUrl);
         },
 
         error: (error: AppError) => {
