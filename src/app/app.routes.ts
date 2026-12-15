@@ -20,10 +20,6 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    canActivate: [roleGuard],
-    data: {
-      roles: ['BARBER', 'BRANCH_ADMIN', 'SUPER_ADMIN'],
-    },
     loadComponent: () => import('./features/login/login').then((login) => login.Login),
   },
 ];
