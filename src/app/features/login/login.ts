@@ -63,6 +63,7 @@ export class Login {
         next: (response) => {
           if (response.mustChangePassword) {
             void this.router.navigateByUrl('/change-password');
+            return;
           }
 
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');

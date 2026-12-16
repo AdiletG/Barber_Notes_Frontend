@@ -20,7 +20,7 @@ import { NotificationService } from '../../core/notifications/notification.servi
 export class ChangePassword {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private notificationService = inject(NotificationService);
+  private readonly notificationService = inject(NotificationService);
 
   protected form = new FormGroup({
     oldPassword: new FormControl('', {
@@ -88,6 +88,12 @@ export class ChangePassword {
   }
 
   logout() {
-    void this.router.navigateByUrl('/login');
+    this.authService.logout()
+      .pipe(
+        finalize(() => {
+          void this.router.navigateByUrl('/login');
+        })
+      )
+      .subscribe();
   }
 }

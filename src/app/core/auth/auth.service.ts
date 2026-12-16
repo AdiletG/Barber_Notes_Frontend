@@ -6,10 +6,12 @@ import { catchError, finalize, map, Observable, of, shareReplay, tap } from 'rxj
 import { StaffLoginRequest } from '../models/staff-login-request';
 import { environment } from '../../../environments/environment';
 import { AUTH_PATHS } from '../api/auth-paths';
-import { changePassword } from '../models/change-password';
+import { changePasswordRequest } from '../models/ChangePasswordRequest';
+
 @Injectable({
   providedIn: 'root',
 })
+
 export class AuthService {
   private readonly http = inject(HttpClient);
 
@@ -60,7 +62,7 @@ export class AuthService {
   }
 
   changePassword(oldPassword: string, newPassword: string): Observable<AuthTokenResponse> {
-    const changePasswordRequest: changePassword = {
+    const changePasswordRequest: changePasswordRequest = {
       oldPassword,
       newPassword,
     };

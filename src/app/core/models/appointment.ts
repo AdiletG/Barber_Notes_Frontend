@@ -1,6 +1,6 @@
 import { AppointmentStatus, AppointmentSource } from './enums';
 
-export interface ChangePasswordRequest {
+export interface Appointment {
   id: string;
   appointmentNumber: number;
   customerId: string;

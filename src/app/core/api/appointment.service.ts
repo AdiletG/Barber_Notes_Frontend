@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { ChangePasswordRequest } from '../models/changePasswordRequest';
+import { Appointment } from '../models/appointment';
 import { PageResponse } from '../models/page-response';
 import { Observable } from 'rxjs';
 import { CATALOG_PAGE_SIZE, QUERY_PARAMS } from './query-params';
@@ -13,10 +13,10 @@ import { API_PATHS } from './api-paths';
 export class AppointmentService {
   private readonly http = inject(HttpClient);
 
-  getAppointments(): Observable<PageResponse<ChangePasswordRequest>> {
+  getAppointments(): Observable<PageResponse<Appointment>> {
     const params = new HttpParams().set(QUERY_PARAMS.size, CATALOG_PAGE_SIZE);
 
-    return this.http.get<PageResponse<ChangePasswordRequest>>(
+    return this.http.get<PageResponse<Appointment>>(
       environment.apiUrl + API_PATHS.appointments,
       {
         params,
