@@ -16,11 +16,8 @@ export class AppointmentService {
   getAppointments(): Observable<PageResponse<Appointment>> {
     const params = new HttpParams().set(QUERY_PARAMS.size, CATALOG_PAGE_SIZE);
 
-    return this.http.get<PageResponse<Appointment>>(
-      environment.apiUrl + API_PATHS.appointments,
-      {
-        params,
-      }
-    );
+    return this.http.get<PageResponse<Appointment>>(environment.apiUrl + API_PATHS.appointments, {
+      params,
+    });
   }
 }

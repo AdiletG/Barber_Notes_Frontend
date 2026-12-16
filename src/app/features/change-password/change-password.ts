@@ -88,7 +88,8 @@ export class ChangePassword {
   }
 
   logout() {
-    this.authService.logout()
+    this.authService
+      .logout()
       .pipe(
         finalize(() => {
           void this.router.navigateByUrl('/login');
