@@ -16,6 +16,10 @@ export function roleGuard(
   const roles = route.data['roles'] as UserRole[];
   const claims = tokenService.claims();
 
+  if(tokenService.hasToken() && claims.mustChangePassword) {
+    return router.createUrlTree(['/changePassword'], { queryParams: { returnUrl: state.url } });
+  }
+
   if (!claims) {
     return router.createUrlTree(['/login']);
   }
