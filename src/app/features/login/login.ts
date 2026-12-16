@@ -60,7 +60,11 @@ export class Login {
         })
       )
       .subscribe({
-        next: () => {
+        next: (response) => {
+          if (response.mustChangePassword) {
+            void this.router.navigateByUrl('/change-password');
+          }
+
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
           const safeUrl = safeReturnUrl(returnUrl);
 

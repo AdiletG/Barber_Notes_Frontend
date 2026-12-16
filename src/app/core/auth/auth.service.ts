@@ -6,7 +6,7 @@ import { catchError, finalize, map, Observable, of, shareReplay, tap } from 'rxj
 import { StaffLoginRequest } from '../models/staff-login-request';
 import { environment } from '../../../environments/environment';
 import { AUTH_PATHS } from '../api/auth-paths';
-import {changePassword} from '../models/change-password';
+import { changePassword } from '../models/change-password';
 @Injectable({
   providedIn: 'root',
 })
@@ -66,7 +66,10 @@ export class AuthService {
     };
 
     return this.http
-      .post<AuthTokenResponse>(environment.apiUrl + AUTH_PATHS.changePassword, changePasswordRequest)
+      .post<AuthTokenResponse>(
+        environment.apiUrl + AUTH_PATHS.changePassword,
+        changePasswordRequest
+      )
       .pipe(tap((response) => this.tokenStore.setToken(response.accessToken)));
   }
 }

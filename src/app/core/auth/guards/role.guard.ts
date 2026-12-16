@@ -9,6 +9,7 @@ export function roleGuard(
 ): boolean | UrlTree {
   const tokenService = inject(TokenStoreService);
   const router = inject(Router);
+
   if (!tokenService.hasToken()) {
     return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
   }
@@ -16,12 +17,12 @@ export function roleGuard(
   const roles = route.data['roles'] as UserRole[];
   const claims = tokenService.claims();
 
-  if(tokenService.hasToken() && claims.mustChangePassword) {
-    return router.createUrlTree(['/changePassword'], { queryParams: { returnUrl: state.url } });
-  }
-
   if (!claims) {
     return router.createUrlTree(['/login']);
+  }
+
+  if (claims.mustChangePassword) {
+    return router.createUrlTree(['/change-password']);
   }
 
   const role: UserRole = claims.role;

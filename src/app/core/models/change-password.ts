@@ -1,4 +1,4 @@
-export interface changePassword{
+export interface changePassword {
   oldPassword: string;
   newPassword: string;
 }

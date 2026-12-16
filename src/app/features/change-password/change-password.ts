@@ -1,29 +1,31 @@
-import {Component, inject, signal} from '@angular/core';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {MatButtonModule} from '@angular/material/button';
-import {AuthService} from '../../core/auth/auth.service';
-import {Router} from '@angular/router';
-import {PASSWORD_ERROR_TEXT, PASSWORD_PATTERN} from "../../core/validation/password-rules";
-import {finalize} from "rxjs";
-import {AppError} from "../../core/models/app-error";
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+
+import { AuthService } from '../../core/auth/auth.service';
+import { Router } from '@angular/router';
+import { PASSWORD_ERROR_TEXT, PASSWORD_PATTERN } from '../../core/validation/password-rules';
+import { finalize } from 'rxjs';
+import { AppError } from '../../core/models/app-error';
+import { NotificationService } from '../../core/notifications/notification.service';
 
 @Component({
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   selector: 'app-change-password',
-  styleUrl: './changePassword.scss.scss',
-  templateUrl: './changePassword.html',
+  styleUrl: './change-password.scss',
+  templateUrl: './change-password.html',
 })
-
 export class ChangePassword {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private notificationService = inject(NotificationService);
 
   protected form = new FormGroup({
     oldPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required],
     }),
 
     newPassword: new FormControl('', {
@@ -33,7 +35,7 @@ export class ChangePassword {
 
     confirmPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required],
     }),
   });
 
@@ -52,11 +54,10 @@ export class ChangePassword {
       return;
     }
 
-    const { oldPassword, newPassword, confirmPassword } =
-      this.form.getRawValue();
+    const { oldPassword, newPassword, confirmPassword } = this.form.getRawValue();
 
     if (newPassword !== confirmPassword) {
-      this.errorMessage.set("Пароли не совподают");
+      this.errorMessage.set('Пароли не совпадают');
       return;
     }
 
@@ -72,6 +73,7 @@ export class ChangePassword {
       )
       .subscribe({
         next: () => {
+          this.notificationService.success('Пароль изменён');
           void this.router.navigateByUrl('/');
         },
 
@@ -80,15 +82,12 @@ export class ChangePassword {
             return;
           }
 
-          this.errorMessage.set(
-            error.fieldErrors[0]?.message ?? error.message
-          );
-        }
-      })
-  };
+          this.errorMessage.set(error.fieldErrors[0]?.message ?? error.message);
+        },
+      });
+  }
 
   logout() {
-    this.authService.logout();
     void this.router.navigateByUrl('/login');
   }
 }

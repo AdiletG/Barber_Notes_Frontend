@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/auth/guards/role.guard';
+import { authenticatedGuard } from './core/auth/guards/authenticated.guard';
 
 export const routes: Routes = [
   {
@@ -21,5 +22,11 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./features/login/login').then((login) => login.Login),
+  },
+  {
+    path: 'change-password',
+    canActivate: [authenticatedGuard],
+    loadComponent: () =>
+      import('./features/change-password/change-password').then((change) => change.ChangePassword),
   },
 ];

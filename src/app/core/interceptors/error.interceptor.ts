@@ -29,6 +29,12 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
       const appError = errorMapper.map(error);
 
+      if (error.status === 403 && appError.error === 'PASSWORD_CHANGE_REQUIRED') {
+        void router.navigateByUrl('/change-password');
+
+        return throwError(() => appError);
+      }
+
       if (error.status === 401) {
         if (!isAuthRequest(request.url) && tokenStoreService.hasToken()) {
           const role = tokenStoreService.claims()?.role;

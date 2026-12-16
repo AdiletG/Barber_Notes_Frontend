@@ -5,7 +5,7 @@ import { TokenStoreService } from '../../core/auth/token-store.service';
 import { Branch } from '../../core/models/branch';
 import { AppError } from '../../core/models/app-error';
 import { AppointmentService } from '../../core/api/appointment.service';
-import { Appointment } from '../../core/models/appointment';
+import { ChangePasswordRequest } from '../../core/models/changePasswordRequest';
 
 @Component({
   imports: [],
@@ -22,7 +22,7 @@ export class DevCheck {
   protected readonly claims = this.authService.claims;
   protected readonly hasToken = this.tokenStoreService.hasToken;
 
-  protected readonly appointments = signal<Appointment[]>([]);
+  protected readonly appointments = signal<ChangePasswordRequest[]>([]);
   protected readonly branches = signal<Branch[]>([]);
   protected readonly log = signal<string[]>([]);
 
