@@ -71,4 +71,16 @@ describe('roleGuard', () => {
   it('не должен пускать никого, если список ролей маршрута не задан', () => {
     expect(serialize(run('/x', []))).toBe('/login');
   });
+
+  it('должен вести на /change-password, если нужно сменить пароль', () => {
+    tokenStore.claims.mockReturnValue({ role: 'BARBER', mustChangePassword: true });
+
+    expect(serialize(run('/dev-check'))).toBe('/change-password');
+  });
+
+  it('должен вести на /change-password для любой роли с флагом смены пароля', () => {
+    tokenStore.claims.mockReturnValue({ role: 'SUPER_ADMIN', mustChangePassword: true });
+
+    expect(serialize(run('/'))).toBe('/change-password');
+  });
 });
