@@ -119,6 +119,19 @@ describe('Login', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/dev-check');
   });
 
+  it('должен вести на /change-password, если нужно сменить пароль, и игнорировать returnUrl', async () => {
+    queryParams = { returnUrl: '/dev-check' };
+    authService.login.mockReturnValue(of({ accessToken: 'token', mustChangePassword: true }));
+    const page = createPage();
+    fill(page.phoneInput, '0500500500');
+    fill(page.passwordInput, 'secret');
+
+    await submit(page);
+
+    expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/change-password');
+  });
+
   it.each(['//evil.com', 'https://evil.com', '/\\evil.com'])(
     'должен идти на / при опасном returnUrl %s',
     async (returnUrl) => {

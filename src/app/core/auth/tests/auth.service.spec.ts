@@ -11,6 +11,7 @@ import { TokenStoreService } from '../token-store.service';
 const LOGIN_URL = `${environment.apiUrl}/api/v1/auth/staff-login`;
 const LOGOUT_URL = `${environment.apiUrl}/api/v1/auth/logout`;
 const REFRESH_URL = `${environment.apiUrl}/api/v1/auth/refresh`;
+const CHANGE_PASSWORD_URL = `${environment.apiUrl}/api/v1/auth/change-password`;
 
 function encode(value: object): string {
   return btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -227,5 +228,50 @@ describe('AuthService', () => {
 
     expect(result).toBe(false);
     expect(completed).toBe(true);
+  });
+
+  describe('changePassword', () => {
+    it('должен отправлять старый и новый пароль на change-password с withCredentials', () => {
+      tokenStore.setToken(makeToken({ role: 'BARBER', mustChangePassword: true }));
+
+      service.changePassword('<old>', '<new>').subscribe();
+
+      const request = httpTestingController.expectOne(CHANGE_PASSWORD_URL);
+
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({ oldPassword: '<old>', newPassword: '<new>' });
+      expect(request.request.withCredentials).toBe(true);
+
+      request.flush({ accessToken: 'token', mustChangePassword: false });
+    });
+
+    it('должен заменять токен на новый и снимать флаг смены пароля', () => {
+      tokenStore.setToken(makeToken({ role: 'BARBER', mustChangePassword: true }));
+      const newToken = makeToken({ role: 'BARBER', mustChangePassword: false });
+
+      service.changePassword('<old>', '<new>').subscribe();
+      httpTestingController
+        .expectOne(CHANGE_PASSWORD_URL)
+        .flush({ accessToken: newToken, mustChangePassword: false });
+
+      expect(tokenStore.token()).toBe(newToken);
+      expect(service.claims()?.mustChangePassword).toBe(false);
+    });
+
+    it('не должен менять токен при ошибке', () => {
+      const oldToken = makeToken({ role: 'BARBER', mustChangePassword: true });
+      tokenStore.setToken(oldToken);
+      let status: number | undefined;
+
+      service.changePassword('<old>', '<new>').subscribe({
+        error: (error: HttpErrorResponse) => (status = error.status),
+      });
+      httpTestingController
+        .expectOne(CHANGE_PASSWORD_URL)
+        .flush({}, { status: 400, statusText: 'Bad Request' });
+
+      expect(status).toBe(400);
+      expect(tokenStore.token()).toBe(oldToken);
+    });
   });
 });

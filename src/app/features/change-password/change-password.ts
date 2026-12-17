@@ -95,6 +95,8 @@ export class ChangePassword {
           void this.router.navigateByUrl('/login');
         })
       )
-      .subscribe();
+      .subscribe({
+        error: () => undefined,
+      });
   }
 }

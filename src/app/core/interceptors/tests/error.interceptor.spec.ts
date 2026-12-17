@@ -442,4 +442,44 @@ describe('ErrorInterceptor', () => {
       expect(notificationService.error).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('принудительная смена пароля', () => {
+    const URL = `${API_URL}/api/v1/appointments`;
+
+    function flush403(code: string): void {
+      httpTestingController
+        .expectOne(URL)
+        .flush(
+          { status: 403, error: code, message: 'Необходимо сменить пароль' },
+          { status: 403, statusText: 'Forbidden' }
+        );
+    }
+
+    it('должен переводить на /change-password при 403 PASSWORD_CHANGE_REQUIRED', () => {
+      const errors: unknown[] = [];
+
+      http.get(URL).subscribe({ error: (error) => errors.push(error) });
+      flush403('PASSWORD_CHANGE_REQUIRED');
+
+      expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/change-password');
+      expect(errors).toHaveLength(1);
+    });
+
+    it('не должен показывать плашку с ошибкой и очищать токен', () => {
+      http.get(URL).subscribe({ error: () => undefined });
+      flush403('PASSWORD_CHANGE_REQUIRED');
+
+      expect(notificationService.error).not.toHaveBeenCalled();
+      expect(tokenStore.clearToken).not.toHaveBeenCalled();
+    });
+
+    it('не должен переводить на /change-password при другом 403', () => {
+      http.get(URL).subscribe({ error: () => undefined });
+      flush403('ACCESS_DENIED');
+
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+      expect(notificationService.error).toHaveBeenCalledTimes(1);
+    });
+  });
 });
