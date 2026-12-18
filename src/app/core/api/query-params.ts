@@ -2,7 +2,7 @@ export const QUERY_PARAMS = {
   status: 'status',
   size: 'size',
   branchId: 'branchId',
-  barberId: 'barber',
+  barberId: 'barberId',
   serviceIds: 'serviceIds',
 } as const;
 

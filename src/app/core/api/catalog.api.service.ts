@@ -11,11 +11,11 @@ import { ServiceCategory } from '../models/service-category';
 @Injectable({
   providedIn: 'root',
 })
-export class CatalogService {
+export class CatalogApiService {
   private readonly http = inject(HttpClient);
 
   getBarbers(branchId?: string, serviceIds?: string[]): Observable<PageResponse<Barber>> {
-    let params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 10);
+    let params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 100);
 
     if (branchId) {
       params = params.set(QUERY_PARAMS.branchId, branchId);
@@ -23,39 +23,36 @@ export class CatalogService {
 
     if (serviceIds?.length) {
       serviceIds.forEach((serviceId) => {
-        params = params.append(QUERY_PARAMS.status, serviceId);
+        params = params.append(QUERY_PARAMS.serviceIds, serviceId);
       });
     }
 
     return this.http.get<PageResponse<Barber>>(environment.apiUrl + API_PATHS.barbers, { params });
   }
 
-  getBranchesService(branchId: string): Observable<PageResponse<CatalogService>> {
-    let params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 10);
+  getServicesByBranch(barberId: string): Observable<PageResponse<CatalogApiService>> {
+    let params = new HttpParams()
+      .set(QUERY_PARAMS.status, 'ACTIVE')
+      .set(QUERY_PARAMS.size, 100)
+      .set(QUERY_PARAMS.branchId, barberId);
 
-    if (branchId) {
-      params = params.set(QUERY_PARAMS.branchId, branchId);
-    }
-
-    return this.http.get<PageResponse<CatalogService>>(environment.apiUrl + API_PATHS.services, {
+    return this.http.get<PageResponse<CatalogApiService>>(environment.apiUrl + API_PATHS.services, {
       params,
     });
   }
 
-  getBarberService(branchId?: string): Observable<PageResponse<CatalogService>> {
-    let params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 10);
+  getServicesByBarber(branchId: string): Observable<PageResponse<CatalogApiService>> {
+    let params = new HttpParams()
+      .set(QUERY_PARAMS.size, 100)
+      .set(QUERY_PARAMS.branchId, branchId);
 
-    if (branchId) {
-      params = params.set(QUERY_PARAMS.branchId, branchId);
-    }
-
-    return this.http.get<PageResponse<CatalogService>>(environment.apiUrl + API_PATHS.services, {
+    return this.http.get<PageResponse<CatalogApiService>>(environment.apiUrl + API_PATHS.services, {
       params,
     });
   }
 
-  getCategories(): Observable<PageResponse<ServiceCategory>> {
-    const params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 10);
+  getActiveCategories(): Observable<PageResponse<ServiceCategory>> {
+    const params = new HttpParams().set(QUERY_PARAMS.status, 'ACTIVE').set(QUERY_PARAMS.size, 100);
 
     return this.http.get<PageResponse<ServiceCategory>>(environment.apiUrl + API_PATHS.categories, {
       params,
