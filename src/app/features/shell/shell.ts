@@ -1,12 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { TokenStoreService } from '../../core/auth/token-store.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MENU_ITEMS } from './menu-items';
 import { finalize } from 'rxjs';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-shell',
   styleUrl: './shell.scss',
   templateUrl: './shell.html',

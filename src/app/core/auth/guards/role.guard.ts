@@ -30,7 +30,7 @@ export function roleGuard(
   const homePath = ROLE_HOME_ROUTES[role];
 
   if (!homePath) {
-    return router.createUrlTree(['/home']);
+    return router.createUrlTree(['/login']);
   }
 
   if (!roles || roles.length === 0) {
