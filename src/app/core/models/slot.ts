@@ -1,6 +1,3 @@
-export interface Slot {
-  slotDate: string;
-  startSlotTime: string;
-  endSlotTime: string;
-  isAvailable: boolean;
-}
+import { components } from '../api/generated/api-types';
+
+export type Slot = components['schemas']['AvailableResponse'];

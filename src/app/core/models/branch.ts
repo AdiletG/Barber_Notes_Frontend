@@ -1,11 +1,3 @@
-import { Status } from './enums';
+import { components } from '../api/generated/api-types';
 
-export interface Branch {
-  id: string;
-  name: string;
-  address: string;
-  openTime: string;
-  closeTime: string;
-  workplaceCount: number;
-  status: Status;
-}
+export type Branch = components['schemas']['BranchResponse'];

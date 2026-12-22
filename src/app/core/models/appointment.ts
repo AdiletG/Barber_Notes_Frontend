@@ -1,25 +1,5 @@
-import { AppointmentStatus, AppointmentSource } from './enums';
+import { components } from '../api/generated/api-types';
 
-export interface Appointment {
-  id: string;
-  appointmentNumber: number;
-  customerId: string;
-  barberId: string;
-  branchId: string;
-  appointmentDate: string;
-  startTime: string;
-  totalDurationMinutes: number;
-  totalPrice: number;
-  status: AppointmentStatus;
-  source: AppointmentSource;
-}
+export type Appointment = components['schemas']['AppointmentResponse'];
 
-export interface CreateAppointmentRequest {
-  customerPhoneNumber: string;
-  customerName: string;
-  barberId: string;
-  branchId: string;
-  appointmentDate: string;
-  startTime: string;
-  serviceIds: string[];
-}
+export type AppointmentCreateRequest = components['schemas']['AppointmentCreateRequest'];

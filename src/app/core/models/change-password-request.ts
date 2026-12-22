@@ -1,4 +1,3 @@
-export interface ChangePasswordRequest {
-  oldPassword: string;
-  newPassword: string;
-}
+import { components } from '../api/generated/api-types';
+
+export type ChangePasswordRequest = components['schemas']['ChangePasswordRequest'];

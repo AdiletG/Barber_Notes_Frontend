@@ -1,11 +1,3 @@
-import { Status } from './enums';
+import { components } from '../api/generated/api-types';
 
-export interface CatalogService {
-  id: string;
-  categoryId: string;
-  name: string;
-  description: string | null;
-  price: number;
-  durationMinutes: number;
-  status: Status;
-}
+export type CatalogService = components['schemas']['ServiceResponse'];

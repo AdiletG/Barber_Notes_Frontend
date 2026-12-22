@@ -1,10 +1,3 @@
-import { Status } from './enums';
+import { components } from '../api/generated/api-types';
 
-export interface Barber {
-  id: string;
-  branchId: string;
-  firstName: string;
-  lastName: string;
-  experienceYears: number;
-  status: Status;
-}
+export type Barber = components['schemas']['BarberResponse'];

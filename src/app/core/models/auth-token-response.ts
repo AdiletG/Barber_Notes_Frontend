@@ -1,4 +1,3 @@
-export interface AuthTokenResponse {
-  accessToken: string;
-  mustChangePassword: boolean;
-}
+import { components } from '../api/generated/api-types';
+
+export type AuthTokenResponse = components['schemas']['AccessTokenResponse'];
