@@ -1,59 +1,73 @@
 # BarberNotesFront
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
+Фронтенд проекта «Barber Notes»: запись клиентов к барберу и кабинеты персонала.
+Angular 22 (без zone.js), TypeScript 6, Angular Material, тесты на Vitest.
+Бэкенд (Spring Boot) лежит в отдельном репозитории `AdiletG/Barber_Notes`.
 
-## Development server
+## Что нужно
 
-To start a local development server, run:
+- Node.js (актуальная LTS, проверено на Node 24) и npm.
+- Запущенный бэкенд на `http://localhost:8101` (нужен для работы приложения и для `npm run api:fetch`).
+
+## Первый запуск
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Приложение откроется на `http://localhost:4200/` и перезагружается при изменении файлов.
 
-## Code scaffolding
+## Команды
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Что сделать | Команда |
+|---|---|
+| Запустить в разработке | `ng serve` |
+| Собрать проект | `ng build` (результат в `dist/`) |
+| Запустить тесты | `npm test` (Vitest, режим наблюдения; выход по `q`) |
+| Проверить линтером | `npm run lint` |
+| Проверить форматирование | `npx prettier --check .` |
+| Исправить форматирование | `npx prettier --write <файл>` |
 
-```bash
-ng generate component component-name
-```
+## Типы данных из Swagger
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Типы ответов и запросов бэкенда не пишутся вручную: они генерируются из его
+описания API (`/v3/api-docs`) инструментом `openapi-typescript`.
 
-```bash
-ng generate --help
-```
+| Команда | Что делает |
+|---|---|
+| `npm run api:fetch` | Скачивает описание API с `http://localhost:8101/v3/api-docs` в `openapi/openapi.json`. Если бэкенд не запущен, сообщает об этом и не трогает старый файл. |
+| `npm run api:gen` | Создаёт типы `src/app/core/api/generated/api-types.ts` из `openapi/openapi.json`. Бэкенд не нужен. |
+| `npm run api:sync` | `api:fetch`, затем `api:gen`. |
 
-## Building
+### Когда бэкенд поменял Response или Request
 
-To build the project run:
+1. Запусти бэкенд.
+2. Выполни `npm run api:sync`.
+3. Выполни `npm test`. Именно тесты, а не только `ng build`: в рабочем коде поля моделей
+   читаются не везде, поэтому сборка может пройти, а тесты покажут, что поле переименовано
+   или исчезло.
+4. Исправь места, где подсветились ошибки типов.
+5. Закоммить разницу в `openapi/openapi.json` и `api-types.ts` вместе с правками.
 
-```bash
-ng build
-```
+### Что важно знать
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Файлы `src/app/core/api/generated/api-types.ts` и `openapi/openapi.json` руками не правятся.
+  Они исключены из prettier, а сгенерированный файл ещё и из eslint.
+- Модели в `src/app/core/models` — это псевдонимы на сгенерированные схемы под прежними
+  именами (`Barber`, `Branch`, `CatalogService`, `Appointment` и другие). Вручную описаны
+  только `PageResponse<T>`, `AppError` (в Swagger их нет) и `UserRole` (роль `CUSTOMER`
+  приходит из токена, а не из Swagger).
+- Поле `T | null` в типе означает, что сервер присылает ключ всегда, но значение может быть
+  `null`. Такое поле нужно проверять на `null`, а не приводить тип принудительно.
+- Блок `overrides` в `package.json` нужен, потому что `openapi-typescript` заявляет поддержку
+  только TypeScript 5, а в проекте TypeScript 6. Проверено, что генерация работает. Не удаляй
+  блок: без него `npm install` упадёт с ошибкой `ERESOLVE`.
+- Эта защита работает только на этапе сборки и тестов. Если сервер вернёт данные, не
+  совпадающие со Swagger, фронт этого заранее не увидит.
 
-## Running unit tests
+## Полезные ссылки
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- [Angular CLI: обзор и команды](https://angular.dev/tools/cli)
+- [Vitest](https://vitest.dev/)
+- [openapi-typescript](https://openapi-ts.dev/)
