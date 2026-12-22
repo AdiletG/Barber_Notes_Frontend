@@ -1,7 +1,12 @@
-export type Status = 'ACTIVE' | 'INACTIVE';
+import type { components } from '../api/generated/api-types';
 
-export type AppointmentStatus = 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+export type Status =
+  components['schemas']['StatusUpdateRequest']['status'];
 
-export type AppointmentSource = 'ONLINE' | 'ADMIN' | 'TELEGRAM';
+export type AppointmentStatus =
+  components['schemas']['AppointmentResponse']['status'];
+
+export type AppointmentSource =
+  components['schemas']['AppointmentResponse']['source'];
 
 export type UserRole = 'CUSTOMER' | 'BARBER' | 'BRANCH_ADMIN' | 'SUPER_ADMIN';
