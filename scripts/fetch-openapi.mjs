@@ -1,4 +1,3 @@
-
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const OPENAPI_URL = 'http://localhost:8101/v3/api-docs';
@@ -16,9 +15,7 @@ async function main() {
 
     openApi = await response.json();
   } catch {
-    console.error(
-      'Не удалось получить OpenAPI: бэкенд не запущен или вернул не JSON.'
-    );
+    console.error('Не удалось получить OpenAPI: бэкенд не запущен или вернул не JSON.');
     process.exitCode = 1;
     return;
   }
