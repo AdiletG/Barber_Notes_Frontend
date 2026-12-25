@@ -2,11 +2,24 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TokenStoreService } from './token-store.service';
 import { AuthTokenResponse } from '../models/auth-token-response';
-import { catchError, finalize, map, Observable, of, shareReplay, tap } from 'rxjs';
+import {
+  catchError,
+  defer,
+  finalize,
+  firstValueFrom,
+  from,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  tap,
+} from 'rxjs';
 import { StaffLoginRequest } from '../models/staff-login-request';
 import { environment } from '../../../environments/environment';
 import { AUTH_PATHS } from '../api/auth-paths';
 import { ChangePasswordRequest } from '../models/change-password-request';
+
+const AUTH_REFRESH_LOCK = 'barber-notes-auth-refresh';
 
 @Injectable({
   providedIn: 'root',
@@ -42,15 +55,30 @@ export class AuthService {
       return this.refreshInFlight;
     }
 
-    this.refreshInFlight = this.http
-      .post<AuthTokenResponse>(environment.apiUrl + AUTH_PATHS.refresh, null)
-      .pipe(
-        tap((response) => this.tokenStore.setToken(response.accessToken)),
-        finalize(() => (this.refreshInFlight = null)),
-        shareReplay(1)
-      );
+    this.refreshInFlight = this.refreshWithLock().pipe(
+      finalize(() => (this.refreshInFlight = null)),
+      shareReplay(1)
+    );
 
     return this.refreshInFlight;
+  }
+
+  private refreshWithLock(): Observable<AuthTokenResponse> {
+    return defer(() => {
+      if (typeof navigator === 'undefined' || !navigator.locks) {
+        return this.performRefresh();
+      }
+
+      return from(
+        navigator.locks.request(AUTH_REFRESH_LOCK, () => firstValueFrom(this.performRefresh()))
+      );
+    });
+  }
+
+  private performRefresh(): Observable<AuthTokenResponse> {
+    return this.http
+      .post<AuthTokenResponse>(environment.apiUrl + AUTH_PATHS.refresh, null)
+      .pipe(tap((response) => this.tokenStore.setToken(response.accessToken)));
   }
 
   restoreSession(): Observable<boolean> {

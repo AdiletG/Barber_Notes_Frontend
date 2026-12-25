@@ -1,0 +1,18 @@
+@mixin flex-center($direction: row) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: $direction;
+}
+
+@mixin card-style($radius, $padding, $background) {
+  border-radius: $radius;
+  padding: $padding;
+  background: $background;
+}
+
+@mixin button-base($padding, $radius, $font-weight) {
+  border-radius: $radius;
+  padding: $padding;
+  font-weight: $font-weight;
+}

@@ -1,35 +1,51 @@
+@use '../styles' as styles;
+
 :host {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  @include styles.flex-center;
   width: 100%;
-  margin-top: 150px;
+  min-height: 100vh;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
+.login-card {
   width: 100%;
-  max-width: 560px;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md);
+  max-width: styles.$card-width;
+  @include styles.card-style(
+    $radius: styles.$card-radius,
+    $padding: var(--spacing-md),
+    $background: var(--mat-sys-surface-container)
+  );
   box-sizing: border-box;
-}
 
-h2 {
-  margin: 0 0 var(--spacing-2);
-  font: var(--mat-sys-headline-small);
-}
+  h2 {
+    margin: 0 0 var(--spacing-sm);
+    font: var(--mat-sys-headline-small);
+  }
 
-mat-form-field {
-  width: 100%;
-}
+  form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: var(--spacing-sm);
 
-[role='alert'] {
-  margin: 0;
-  color: var(--mat-sys-error);
-}
+    mat-form-field {
+      width: 100%;
+    }
 
-button {
-  width: 100%;
+    [role='alert'] {
+      margin: 0;
+      color: var(--mat-sys-error);
+    }
+
+    button {
+      width: 100%;
+    }
+
+    .login-button {
+      @include styles.button-base(12px 20px, 8px, 600);
+    }
+
+    .cancel-button {
+      @include styles.button-base(10px 16px, 6px, 400);
+    }
+  }
 }
