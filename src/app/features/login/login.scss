@@ -4,6 +4,9 @@
   @include styles.flex-center;
   width: 100%;
   min-height: 100vh;
+
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 .login-card {
@@ -47,5 +50,14 @@
     .cancel-button {
       @include styles.button-base(10px 16px, 6px, 400);
     }
+  }
+}
+
+@media (min-width: 768px) {
+  :host {
+    @include styles.flex-center(column);
+  }
+  .login-card {
+    padding: 24px;
   }
 }
