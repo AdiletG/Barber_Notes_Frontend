@@ -33,14 +33,14 @@
         [disabled]="!isSelected(item.id) && !bookingState.canAddMoreServices()"
         (change)="toggle(item)"
       >
-        <p>{{ item.name }}</p>
+        <span>{{ item.name }}</span>
 
         @if (item.description) {
-          <p>{{ item.description }}</p>
+          <span>{{ item.description }}</span>
         }
 
-        <p>{{ item.price }}</p>
-        <p>{{ durationLabel(item.durationMinutes) }}</p>
+        <span>{{ item.price | number }} сом</span>
+        <span>{{ durationLabel(item.durationMinutes) }}</span>
       </mat-checkbox>
     }
   }

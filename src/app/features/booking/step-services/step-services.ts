@@ -50,7 +50,7 @@ export class StepServices {
       ),
   });
 
-  onBranchChange(branchId: string): void {
+  protected onBranchChange(branchId: string): void {
     const selectedBranch = this.branches.value()?.find((branch) => branch.id === branchId);
 
     if (selectedBranch) {
@@ -96,7 +96,7 @@ export class StepServices {
     this.bookingState.setServices(next);
   }
 
-  isSelected(id: string): boolean {
+  protected isSelected(id: string): boolean {
     return this.bookingState.services().some((service) => service.id === id);
   }
 
@@ -115,6 +115,4 @@ export class StepServices {
   protected goNext(): void {
     void this.router.navigateByUrl('/booking/barber');
   }
-
-  protected readonly formatDuration = formatDuration;
 }
