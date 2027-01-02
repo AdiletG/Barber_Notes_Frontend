@@ -30,13 +30,23 @@
     @for (item of group.items; track item.id) {
       <mat-checkbox
         [checked]="isSelected(item.id)"
-        [disabled]="!isSelected(item.id && !bookingState.canAddMoreServices())"
+        [disabled]="!isSelected(item.id) && !bookingState.canAddMoreServices()"
         (change)="toggle(item)"
       >
         {{ item.name }}
+        {{ item.durationMinutes }}
+        {{ item.price }}
       </mat-checkbox>
     }
   }
+}
+
+<p>
+  Выбрано: {{ bookingState.servicesCount() }} · {{ bookingState.totalPrice() | number }} сом ·
+  {{ totalDurationLabel() }}
+</p>
+@if (!bookingState.canAddMoreServices()) {
+  <p>Можно выбрать не больше 5 услуг</p>
 }
 
 <button mat-flat-button [disabled]="!canContinue()" (click)="goNext()">Далее</button>

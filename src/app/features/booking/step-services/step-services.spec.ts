@@ -15,7 +15,6 @@ describe('StepServices', () => {
 
     fixture = TestBed.createComponent(StepServices);
     component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {

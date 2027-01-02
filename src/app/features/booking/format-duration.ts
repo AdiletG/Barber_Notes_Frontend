@@ -3,7 +3,7 @@ export function formatDuration(minutes: number): string {
   const rest = minutes % 60;
 
   if (hours === 0) {
-    return `${hours} мин`;
+    return `${minutes} мин`;
   }
 
   if (rest === 0) {
