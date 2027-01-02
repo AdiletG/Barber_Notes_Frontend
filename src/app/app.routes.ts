@@ -6,7 +6,8 @@ import { roleHomeGuard } from './core/auth/guards/role-home.guard';
 export const routes: Routes = [
   {
     path: 'booking/services',
-    loadComponent: () => import('./features/booking/step-services/step-services').then((m) => m.StepServices),
+    loadComponent: () =>
+      import('./features/booking/step-services/step-services').then((m) => m.StepServices),
   },
   {
     path: '',

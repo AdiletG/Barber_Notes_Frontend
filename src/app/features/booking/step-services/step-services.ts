@@ -61,7 +61,7 @@ export class StepServices {
   protected readonly groups = computed(() => {
     if (!this.catalog.hasValue()) return [];
     const { services, categories } = this.catalog.value();
-    return categories.content
+    const groups = categories.content
       .map((category) => ({
         id: category.id,
         name: category.name,
@@ -69,6 +69,23 @@ export class StepServices {
         items: services.content.filter((service) => service.categoryId === category.id),
       }))
       .filter((group) => group.items.length > 0);
+
+    const categoryIds = new Set(categories.content.map((category) => category.id));
+
+    const otherServices = services.content.filter(
+      (service) => !categoryIds.has(service.categoryId)
+    );
+
+    if (otherServices.length > 0) {
+      groups.push({
+        id: 'other',
+        name: 'Другое',
+        description: null,
+        items: otherServices,
+      });
+    }
+
+    return groups;
   });
 
   protected toggle(service: CatalogService): void {
@@ -87,6 +104,10 @@ export class StepServices {
     formatDuration(this.bookingState.totalDurationMinutes())
   );
 
+  protected durationLabel(min: number): string {
+    return formatDuration(min);
+  }
+
   protected readonly canContinue = computed(
     () => this.bookingState.branch() !== null && this.bookingState.services().length > 0
   );
@@ -94,4 +115,6 @@ export class StepServices {
   protected goNext(): void {
     void this.router.navigateByUrl('/booking/barber');
   }
+
+  protected readonly formatDuration = formatDuration;
 }
