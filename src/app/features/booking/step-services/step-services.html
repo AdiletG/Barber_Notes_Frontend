@@ -1,22 +1,42 @@
-
-@if(branches.error()){
+@if (branches.error()) {
   <p class="error-text">Не удалось загрузить филиалы</p>
   <button mat-button (click)="branches.reload()">Повторить</button>
-} @else if (branches.isLoading()){
-  <mat-spinner diameter="32"/>
-} @else if (branches.value()?.length === 0){
+} @else if (branches.isLoading()) {
+  <mat-spinner diameter="32" />
+} @else if (branches.value()?.length === 0) {
   <p class="error-text">Пока филиалов нет</p>
 } @else {
-
-  <mat-radio-group
-    [value]="bookingState.branch()?.id"
-    (change)="onBranchChange($event.value)"
-  >
+  <mat-radio-group [value]="bookingState.branch()?.id" (change)="onBranchChange($event.value)">
     @for (branch of branches.value() ?? []; track branch.id) {
       <mat-radio-button [value]="branch.id">
         {{ branch.name }}
       </mat-radio-button>
     }
   </mat-radio-group>
-
 }
+
+@if (catalog.status() === 'idle') {
+  <p class="error-text">Сначала выберите филиал</p>
+} @else if (catalog.error()) {
+  <p class="error-text">Не удалось загрузить услуги</p>
+  <button mat-button (click)="catalog.reload()">Повторить</button>
+} @else if (catalog.isLoading()) {
+  <mat-spinner diameter="32" />
+} @else if (groups().length === 0) {
+  <p class="error-text">В этом филиале пока нет услуг</p>
+} @else {
+  @for (group of groups(); track group.id) {
+    <h3>{{ group.name }}</h3>
+    @for (item of group.items; track item.id) {
+      <mat-checkbox
+        [checked]="isSelected(item.id)"
+        [disabled]="!isSelected(item.id && !bookingState.canAddMoreServices())"
+        (change)="toggle(item)"
+      >
+        {{ item.name }}
+      </mat-checkbox>
+    }
+  }
+}
+
+<button mat-flat-button [disabled]="!canContinue()" (click)="goNext()">Далее</button>

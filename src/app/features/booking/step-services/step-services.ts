@@ -1,21 +1,19 @@
-import {Component, inject} from '@angular/core';
-import {BranchService} from '../../../core/api/branch.service';
-import {CatalogApiService} from '../../../core/api/catalog.api.service';
-import {BookingStateService} from '../booking-state.service';
-import {Router} from '@angular/router';
-import {rxResource} from '@angular/core/rxjs-interop';
-import {forkJoin, map, tap} from 'rxjs';
-import {MatButton} from '@angular/material/button';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatRadioModule} from '@angular/material/radio';
-import {Branch} from '../../../core/models/branch';
+import { Component, computed, inject } from '@angular/core';
+import { BranchService } from '../../../core/api/branch.service';
+import { CatalogApiService } from '../../../core/api/catalog.api.service';
+import { BookingStateService } from '../booking-state.service';
+import { Router } from '@angular/router';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { forkJoin, map, tap } from 'rxjs';
+import { MatButton } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRadioModule } from '@angular/material/radio';
+import { CatalogService } from '../../../core/models/catalog-service';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { formatDuration } from '../format-duration';
 
 @Component({
-  imports: [
-    MatButton,
-    MatProgressSpinnerModule,
-    MatRadioModule
-  ],
+  imports: [MatButton, MatProgressSpinnerModule, MatRadioModule, MatCheckboxModule],
   selector: 'app-step-services',
   styleUrl: './step-services.scss',
   templateUrl: './step-services.html',
@@ -26,46 +24,77 @@ export class StepServices {
   protected readonly bookingState = inject(BookingStateService);
   private readonly router = inject(Router);
 
-  readonly branches = rxResource({
+  protected readonly branches = rxResource({
     stream: () => this.branchService.getActiveBranches()
       .pipe(map((page) => page.content)),
-  })
+  });
 
-  onBranchChange(branchId: string): void {
-    const selectedBranch = this.branches.value()?.content.find(
-      (branch) => branch.id === branchId,
-    );
-
-    if (!selectedBranch) {
-      return;
-    }
-
-    this.bookingState.setBranch(selectedBranch);
-  }
-
-  readonly catalog = rxResource({
+  protected readonly catalog = rxResource({
     params: () => this.bookingState.branch()?.id,
-    stream: ({params: branchId}) =>
+    stream: ({ params: branchId }) =>
       forkJoin({
         services: this.catalogApiService.getServicesByBranch(branchId),
-        categories: this.catalogApiService.getActiveCategories()
-      })
-        .pipe(
-          tap(result =>{
-            const availableIds = new Set(
-              result.services.content.map((service) => service.id),
-            );
+        categories: this.catalogApiService.getActiveCategories(),
+      }).pipe(
+        tap((result) => {
+          const availableIds = new Set(result.services.content
+            .map((service) => service.id));
 
-            const selectedServices = this.bookingState.services();
+          const selectedServices = this.bookingState.services();
 
-            const filteredServices =
-              selectedServices.filter(service => availableIds.has(service.id));
+          const filteredServices =
+            selectedServices.filter((service) => availableIds.has(service.id)
+          );
 
-            this.bookingState.setServices(filteredServices);
-          })
-        )
-  })
+          this.bookingState.setServices(filteredServices);
+        })
+      ),
+  });
 
+  onBranchChange(branchId: string): void {
+    const selectedBranch =
+      this.branches.value()?.find((branch) => branch.id === branchId);
 
+    if (selectedBranch) {
+      this.bookingState.setBranch(selectedBranch);
+    }
+  }
+
+  protected readonly groups = computed(() => {
+    if (!this.catalog.hasValue()) return [];
+    const { services, categories } = this.catalog.value();
+    return categories.content
+      .map((category) => ({
+        id: category.id,
+        name: category.name,
+        description: category.description,
+        items: services.content.filter((service) => service.categoryId === category.id),
+      }))
+      .filter((group) => group.items.length > 0);
+  });
+
+  protected toggle(service: CatalogService): void {
+    const selectedServices = this.bookingState.services();
+    const next =
+      selectedServices.some((s) => s.id === service.id)
+      ? selectedServices.filter((s) => s.id !== service.id)
+      : [...selectedServices, service];
+    this.bookingState.setServices(next);
+  }
+
+  isSelected(items: string | boolean): boolean {
+    return this.bookingState.services().some((service) => service.id === items);
+  }
+
+  protected readonly formatDuration = computed(() =>
+    formatDuration(this.bookingState.totalDurationMinutes())
+  );
+
+  protected readonly canContinue = computed(
+    () => this.bookingState.branch() !== null && this.bookingState.services().length > 0
+  );
+
+  protected goNext(): void {
+    void this.router.navigateByUrl('/bookings/barber');
+  }
 }
-
